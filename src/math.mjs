@@ -1,6 +1,6 @@
 export const add = (a, b) => a + b;
 
-export const sumMultiplesOfSeven = (values) => {
+const readSafeIntegerArray = (values) => {
   if (!Array.isArray(values)) {
     throw new TypeError('values must be an array of safe integers');
   }
@@ -21,6 +21,12 @@ export const sumMultiplesOfSeven = (values) => {
     cached[i] = value;
   }
 
+  return cached;
+};
+
+export const sumMultiplesOfSeven = (values) => {
+  const cached = readSafeIntegerArray(values);
+
   let sum = 0;
   for (let i = 0; i < cached.length; i += 1) {
     const value = cached[i];
@@ -30,4 +36,17 @@ export const sumMultiplesOfSeven = (values) => {
   }
 
   return sum;
+};
+
+export const countMultiplesOfSeven = (values) => {
+  const cached = readSafeIntegerArray(values);
+
+  let count = 0;
+  for (let i = 0; i < cached.length; i += 1) {
+    if (cached[i] % 7 === 0) {
+      count += 1;
+    }
+  }
+
+  return count;
 };
