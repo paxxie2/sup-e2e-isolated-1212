@@ -44,3 +44,17 @@ export const countMultiplesOfThree = (values) => {
   return count;
 };
 
+export const sumNonMultiplesOfThree = (values) => {
+  assertDenseSafeIntegerArray(values);
+
+  let sum = 0;
+  for (let i = 0; i < values.length; i += 1) {
+    const value = values[i];
+    if (value % 3 !== 0) {
+      sum += value;
+    }
+  }
+
+  return sum;
+};
+
