@@ -144,3 +144,100 @@ test('groupIntegers throws TypeError for invalid size even when values is empty'
   assert.throws(() => groupIntegers([1, 2]), TypeError);
   assert.throws(() => groupIntegers([]), TypeError);
 });
+
+test('groupIntegers pads only short trailing groups with zeros when pad is true', () => {
+  assert.deepEqual(groupIntegers([1, 2, 3, 4, 5], 2, true), [
+    [1, 2],
+    [3, 4],
+    [5, 0],
+  ]);
+  assert.deepEqual(groupIntegers([1, 2, 3, 4, 5], 4, true), [
+    [1, 2, 3, 4],
+    [5, 0, 0, 0],
+  ]);
+  assert.deepEqual(groupIntegers([10, 20], 5, true), [[10, 20, 0, 0, 0]]);
+  assert.deepEqual(
+    groupIntegers([Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER], 3, true),
+    [[Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER, 0]],
+  );
+});
+
+test('groupIntegers with pad true leaves exact multiples, size 1, and empty input unchanged', () => {
+  assert.deepEqual(groupIntegers([1, 2, 3, 4], 2, true), [
+    [1, 2],
+    [3, 4],
+  ]);
+  assert.deepEqual(groupIntegers([10, 20, 30], 1, true), [[10], [20], [30]]);
+  assert.deepEqual(groupIntegers([10, 20, 30], 3, true), [[10, 20, 30]]);
+  assert.deepEqual(groupIntegers([], 1, true), []);
+  assert.deepEqual(groupIntegers([], 3, true), []);
+  assert.deepEqual(groupIntegers([], Number.MAX_SAFE_INTEGER, true), []);
+  assert.deepEqual(groupIntegers([], 2 ** 32, true), []);
+});
+
+test('groupIntegers treats pad false and explicit undefined as default unpadded behavior', () => {
+  assert.deepEqual(groupIntegers([1, 2, 3, 4, 5], 2, false), [
+    [1, 2],
+    [3, 4],
+    [5],
+  ]);
+  assert.deepEqual(groupIntegers([1, 2, 3, 4, 5], 2, undefined), [
+    [1, 2],
+    [3, 4],
+    [5],
+  ]);
+  assert.deepEqual(
+    groupIntegers([10, 20, 30], Number.MAX_SAFE_INTEGER, false),
+    [[10, 20, 30]],
+  );
+  assert.deepEqual(groupIntegers([], 3, false), []);
+  assert.deepEqual(groupIntegers([], 3, undefined), []);
+});
+
+test('groupIntegers with pad true does not mutate input', () => {
+  const input = [4, 2, 9, 1, 5];
+  const snapshot = [...input];
+  const grouped = groupIntegers(input, 3, true);
+
+  assert.deepEqual(grouped, [
+    [4, 2, 9],
+    [1, 5, 0],
+  ]);
+  assert.deepEqual(input, snapshot);
+
+  grouped[1][2] = 999;
+  grouped.push([42]);
+  assert.deepEqual(input, snapshot);
+
+  const frozen = Object.freeze([1, 2, 3, 4, 5]);
+  assert.deepEqual(groupIntegers(frozen, 3, true), [
+    [1, 2, 3],
+    [4, 5, 0],
+  ]);
+});
+
+test('groupIntegers throws TypeError for non-boolean pad values', () => {
+  const invalidPads = [
+    null,
+    0,
+    1,
+    'true',
+    '',
+    {},
+    [],
+    new Boolean(true),
+  ];
+
+  for (const badPad of invalidPads) {
+    assert.throws(() => groupIntegers([1, 2, 3], 2, badPad), TypeError);
+    assert.throws(() => groupIntegers([], 2, badPad), TypeError);
+  }
+});
+
+test('groupIntegers throws TypeError when padding requires a length exceeding maximum JS array length', () => {
+  assert.throws(() => groupIntegers([1], 2 ** 32, true), TypeError);
+  assert.throws(
+    () => groupIntegers([1, 2], Number.MAX_SAFE_INTEGER, true),
+    TypeError,
+  );
+});
