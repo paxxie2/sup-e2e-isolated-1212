@@ -1,6 +1,6 @@
 export const add = (a, b) => a + b;
 
-export const countPositiveMultiplesOfThirteen = (values) => {
+const countMatchingSafeIntegers = (values, predicate) => {
   if (!Array.isArray(values)) {
     throw new TypeError('values must be a dense array of safe integers');
   }
@@ -14,11 +14,17 @@ export const countPositiveMultiplesOfThirteen = (values) => {
     if (typeof value !== 'number' || !Number.isSafeInteger(value)) {
       throw new TypeError(`values[${i}] must be a safe integer`);
     }
-    if (value > 0 && value % 13 === 0) {
+    if (predicate(value)) {
       count += 1;
     }
   }
 
   return count;
 };
+
+export const countPositiveMultiplesOfThirteen = (values) =>
+  countMatchingSafeIntegers(values, (value) => value > 0 && value % 13 === 0);
+
+export const countNegativeMultiplesOfThirteen = (values) =>
+  countMatchingSafeIntegers(values, (value) => value < 0 && value % 13 === 0);
 
