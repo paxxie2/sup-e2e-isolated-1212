@@ -55,3 +55,11 @@ export const countNegativeMultiplesOfFive = (values) =>
  */
 export const countPositiveNonMultiplesOfFive = (values) =>
   countMatchingSafeIntegers(values, (value) => value > 0 && value % 5 !== 0);
+
+/**
+ * Counts elements in a dense safe-integer array that are strictly negative integers not divisible by 5.
+ * @param {number[]} values
+ * @returns {number}
+ */
+export const countNegativeNonMultiplesOfFive = (values) =>
+  countMatchingSafeIntegers(values, (value) => value < 0 && value % 5 !== 0);
