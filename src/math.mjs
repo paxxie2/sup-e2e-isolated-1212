@@ -58,3 +58,16 @@ export const sumNonMultiplesOfThree = (values) => {
   return sum;
 };
 
+export const countNonMultiplesOfThree = (values) => {
+  assertDenseSafeIntegerArray(values);
+
+  let count = 0;
+  for (let i = 0; i < values.length; i += 1) {
+    if (values[i] % 3 !== 0) {
+      count += 1;
+    }
+  }
+
+  return count;
+};
+
