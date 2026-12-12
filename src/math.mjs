@@ -1,1 +1,32 @@
 export const add = (a, b) => a + b;
+
+/**
+ * Counts elements in a dense safe-integer array that are strictly positive multiples of 5.
+ * @param {number[]} values
+ * @returns {number}
+ */
+export const countPositiveMultiplesOfFive = (values) => {
+  if (!Array.isArray(values)) {
+    throw new TypeError('values must be an array');
+  }
+
+  const { length } = values;
+  let count = 0;
+
+  for (let index = 0; index < length; index += 1) {
+    if (!Object.hasOwn(values, index)) {
+      throw new TypeError(`values[${index}] must not be a hole`);
+    }
+
+    const value = values[index];
+    if (!Number.isSafeInteger(value)) {
+      throw new TypeError(`values[${index}] must be a safe integer`);
+    }
+
+    if (value > 0 && value % 5 === 0) {
+      count += 1;
+    }
+  }
+
+  return count;
+};
