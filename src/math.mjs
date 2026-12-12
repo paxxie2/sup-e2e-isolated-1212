@@ -50,3 +50,17 @@ export const countMultiplesOfSeven = (values) => {
 
   return count;
 };
+
+export const sumNonMultiplesOfSeven = (values) => {
+  const cached = readSafeIntegerArray(values);
+
+  let sum = 0;
+  for (let i = 0; i < cached.length; i += 1) {
+    const value = cached[i];
+    if (value % 7 !== 0) {
+      sum += value;
+    }
+  }
+
+  return sum;
+};
