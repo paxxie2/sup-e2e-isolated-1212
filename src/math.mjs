@@ -1,11 +1,12 @@
 export const add = (a, b) => a + b;
 
 /**
- * Counts elements in a dense safe-integer array that are strictly positive multiples of 5.
+ * Counts elements in a dense safe-integer array that satisfy a predicate.
  * @param {number[]} values
+ * @param {(value: number) => boolean} predicate
  * @returns {number}
  */
-export const countPositiveMultiplesOfFive = (values) => {
+const countMatchingSafeIntegers = (values, predicate) => {
   if (!Array.isArray(values)) {
     throw new TypeError('values must be an array');
   }
@@ -23,10 +24,26 @@ export const countPositiveMultiplesOfFive = (values) => {
       throw new TypeError(`values[${index}] must be a safe integer`);
     }
 
-    if (value > 0 && value % 5 === 0) {
+    if (predicate(value)) {
       count += 1;
     }
   }
 
   return count;
 };
+
+/**
+ * Counts elements in a dense safe-integer array that are strictly positive multiples of 5.
+ * @param {number[]} values
+ * @returns {number}
+ */
+export const countPositiveMultiplesOfFive = (values) =>
+  countMatchingSafeIntegers(values, (value) => value > 0 && value % 5 === 0);
+
+/**
+ * Counts elements in a dense safe-integer array that are strictly negative multiples of 5.
+ * @param {number[]} values
+ * @returns {number}
+ */
+export const countNegativeMultiplesOfFive = (values) =>
+  countMatchingSafeIntegers(values, (value) => value < 0 && value % 5 === 0);
