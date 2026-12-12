@@ -1,6 +1,6 @@
 export const add = (a, b) => a + b;
 
-export const sumMultiplesOfThree = (values) => {
+const assertDenseSafeIntegerArray = (values) => {
   if (!Array.isArray(values)) {
     throw new TypeError('Expected values to be an array of safe integers');
   }
@@ -15,6 +15,10 @@ export const sumMultiplesOfThree = (values) => {
       throw new TypeError(`Expected a safe integer at index ${i}`);
     }
   }
+};
+
+export const sumMultiplesOfThree = (values) => {
+  assertDenseSafeIntegerArray(values);
 
   let sum = 0;
   for (let i = 0; i < values.length; i += 1) {
@@ -25,5 +29,18 @@ export const sumMultiplesOfThree = (values) => {
   }
 
   return sum;
+};
+
+export const countMultiplesOfThree = (values) => {
+  assertDenseSafeIntegerArray(values);
+
+  let count = 0;
+  for (let i = 0; i < values.length; i += 1) {
+    if (values[i] % 3 === 0) {
+      count += 1;
+    }
+  }
+
+  return count;
 };
 
