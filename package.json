@@ -2,5 +2,8 @@
   "name": "isolated-math-example",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test" }
+  "scripts": {
+    "test": "node checks/run.mjs basic",
+    "test:capacity": "node checks/run.mjs capacity"
+  }
 }
