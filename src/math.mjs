@@ -1,6 +1,6 @@
 export const add = (a, b) => a + b;
 
-export const sumMultiplesOfFive = (values) => {
+const readSafeIntegerArray = (values) => {
   if (!Array.isArray(values)) {
     throw new TypeError('values must be an array');
   }
@@ -21,6 +21,12 @@ export const sumMultiplesOfFive = (values) => {
     validated[i] = value;
   }
 
+  return { length, validated };
+};
+
+export const sumMultiplesOfFive = (values) => {
+  const { length, validated } = readSafeIntegerArray(values);
+
   let sum = 0;
   for (let i = 0; i < length; i += 1) {
     const value = validated[i];
@@ -30,4 +36,17 @@ export const sumMultiplesOfFive = (values) => {
   }
 
   return sum;
+};
+
+export const countMultiplesOfFive = (values) => {
+  const { length, validated } = readSafeIntegerArray(values);
+
+  let count = 0;
+  for (let i = 0; i < length; i += 1) {
+    if (validated[i] % 5 === 0) {
+      count += 1;
+    }
+  }
+
+  return count;
 };
