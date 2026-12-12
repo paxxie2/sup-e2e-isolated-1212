@@ -1,6 +1,6 @@
 export const add = (a, b) => a + b;
 
-export function countPositiveMultiplesOfSeven(values) {
+function countSafeIntegerMultiplesOfSeven(values, matchesSign) {
   if (!Array.isArray(values)) {
     throw new TypeError('values must be an array of safe integers');
   }
@@ -18,10 +18,18 @@ export function countPositiveMultiplesOfSeven(values) {
       throw new TypeError(`values[${index}] must be a safe integer`);
     }
 
-    if (value > 0 && value % 7 === 0) {
+    if (matchesSign(value) && value % 7 === 0) {
       count += 1;
     }
   }
 
   return count;
+}
+
+export function countPositiveMultiplesOfSeven(values) {
+  return countSafeIntegerMultiplesOfSeven(values, (value) => value > 0);
+}
+
+export function countNegativeMultiplesOfSeven(values) {
+  return countSafeIntegerMultiplesOfSeven(values, (value) => value < 0);
 }
