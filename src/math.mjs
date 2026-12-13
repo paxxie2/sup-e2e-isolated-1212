@@ -1,13 +1,14 @@
 export const add = (a, b) => a + b;
 
 /**
- * Counts elements in a dense array of safe integers that are strictly positive
- * and divisible by 43.
+ * Counts elements in a dense array of safe integers matching a predicate.
+ * Each own index is read once in sequential order.
  *
  * @param {number[]} values
+ * @param {(value: number) => boolean} predicate
  * @returns {number}
  */
-export function countPositiveMultiplesOfFortyThree(values) {
+function countSafeIntegerMultiples(values, predicate) {
   if (!Array.isArray(values)) {
     throw new TypeError('Expected an array of safe integers');
   }
@@ -25,10 +26,32 @@ export function countPositiveMultiplesOfFortyThree(values) {
       throw new TypeError(`Expected safe integer at index ${index}`);
     }
 
-    if (value > 0 && value % 43 === 0) {
+    if (predicate(value)) {
       count += 1;
     }
   }
 
   return count;
+}
+
+/**
+ * Counts elements in a dense array of safe integers that are strictly positive
+ * and divisible by 43.
+ *
+ * @param {number[]} values
+ * @returns {number}
+ */
+export function countPositiveMultiplesOfFortyThree(values) {
+  return countSafeIntegerMultiples(values, (value) => value > 0 && value % 43 === 0);
+}
+
+/**
+ * Counts elements in a dense array of safe integers that are strictly negative
+ * and divisible by 43.
+ *
+ * @param {number[]} values
+ * @returns {number}
+ */
+export function countNegativeMultiplesOfFortyThree(values) {
+  return countSafeIntegerMultiples(values, (value) => value < 0 && value % 43 === 0);
 }
