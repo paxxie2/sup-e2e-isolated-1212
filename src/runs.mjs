@@ -50,3 +50,17 @@ export function runLengths(values) {
   lengths.push(current);
   return lengths;
 }
+
+export function runValues(values) {
+  if (values.length === 0) {
+    return [];
+  }
+
+  const collapsed = [values[0]];
+  for (let i = 1; i < values.length; i += 1) {
+    if (values[i] !== values[i - 1]) {
+      collapsed.push(values[i]);
+    }
+  }
+  return collapsed;
+}

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { countRuns, longestRun, runLengths } from '../src/runs.mjs';
+import { countRuns, longestRun, runLengths, runValues } from '../src/runs.mjs';
 
 test('countRuns returns 0 for an empty array', () => {
   assert.equal(countRuns([]), 0);
@@ -139,4 +139,59 @@ test('runLengths does not mutate the input array and stays consistent with count
 
   const frozen = Object.freeze([1, 1, 2, 1]);
   assert.deepEqual(runLengths(frozen), [2, 1, 1]);
+});
+
+test('runValues returns an empty array for an empty array', () => {
+  assert.deepEqual(runValues([]), []);
+});
+
+test('runValues returns a single-element copy for a single-element array', () => {
+  assert.deepEqual(runValues([7]), [7]);
+  assert.deepEqual(runValues([0]), [0]);
+  assert.deepEqual(runValues([-3]), [-3]);
+});
+
+test('runValues keeps one value per consecutive run in mixed arrays', () => {
+  assert.deepEqual(runValues([1, 1, 2, 1]), [1, 2, 1]);
+  assert.deepEqual(runValues([2, 2, 3, 3, 3, 2]), [2, 3, 2]);
+  assert.deepEqual(runValues([1, 1]), [1]);
+  assert.deepEqual(runValues([1, 2]), [1, 2]);
+});
+
+test('runValues handles all identical, all distinct, and alternating arrays', () => {
+  assert.deepEqual(runValues([5, 5, 5, 5]), [5]);
+  assert.deepEqual(runValues([1, 2, 3, 4]), [1, 2, 3, 4]);
+  assert.deepEqual(runValues([1, 2, 1, 2, 1]), [1, 2, 1, 2, 1]);
+});
+
+test('runValues handles negative numbers, zeros, and safe integer bounds', () => {
+  assert.deepEqual(runValues([-1, -1, 0, 0, 0, -1]), [-1, 0, -1]);
+  assert.deepEqual(
+    runValues([
+      Number.MIN_SAFE_INTEGER,
+      Number.MIN_SAFE_INTEGER,
+      Number.MAX_SAFE_INTEGER,
+    ]),
+    [Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER],
+  );
+});
+
+test('runValues does not mutate the input array and stays consistent with countRuns and runLengths', () => {
+  const input = [1, 1, 2, 1, 3, 3];
+  const snapshot = [...input];
+  const values = runValues(input);
+  const lengths = runLengths(input);
+  assert.deepEqual(values, [1, 2, 1, 3]);
+  assert.deepEqual(input, snapshot);
+  assert.notEqual(values, input);
+  assert.equal(values.length, countRuns(input));
+  assert.equal(values.length, lengths.length);
+
+  const reconstructed = values.flatMap((value, index) =>
+    Array(lengths[index]).fill(value),
+  );
+  assert.deepEqual(reconstructed, input);
+
+  const frozen = Object.freeze([1, 1, 2, 1]);
+  assert.deepEqual(runValues(frozen), [1, 2, 1]);
 });
