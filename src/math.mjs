@@ -66,3 +66,14 @@ export function countNegativeMultiplesOfFortyThree(values) {
 export function countPositiveNonMultiplesOfFortyThree(values) {
   return countSafeIntegerMultiples(values, (value) => value > 0 && value % 43 !== 0);
 }
+
+/**
+ * Counts elements in a dense array of safe integers that are strictly negative
+ * and not divisible by 43.
+ *
+ * @param {number[]} values
+ * @returns {number}
+ */
+export function countNegativeNonMultiplesOfFortyThree(values) {
+  return countSafeIntegerMultiples(values, (value) => value < 0 && value % 43 !== 0);
+}
