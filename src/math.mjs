@@ -31,3 +31,6 @@ export const countNegativeMultiplesOfThirteen = (values) =>
 export const countPositiveNonMultiplesOfThirteen = (values) =>
   countMatchingSafeIntegers(values, (value) => value > 0 && value % 13 !== 0);
 
+export const countNegativeNonMultiplesOfThirteen = (values) =>
+  countMatchingSafeIntegers(values, (value) => value < 0 && value % 13 !== 0);
+
