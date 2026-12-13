@@ -31,3 +31,22 @@ export function longestRun(values) {
   }
   return longest;
 }
+
+export function runLengths(values) {
+  if (values.length === 0) {
+    return [];
+  }
+
+  const lengths = [];
+  let current = 1;
+  for (let i = 1; i < values.length; i += 1) {
+    if (values[i] === values[i - 1]) {
+      current += 1;
+    } else {
+      lengths.push(current);
+      current = 1;
+    }
+  }
+  lengths.push(current);
+  return lengths;
+}

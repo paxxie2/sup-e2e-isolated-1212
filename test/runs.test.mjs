@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { countRuns, longestRun } from '../src/runs.mjs';
+import { countRuns, longestRun, runLengths } from '../src/runs.mjs';
 
 test('countRuns returns 0 for an empty array', () => {
   assert.equal(countRuns([]), 0);
@@ -91,4 +91,52 @@ test('longestRun does not mutate the input array', () => {
 
   const frozen = Object.freeze([2, 2, 3, 3, 3, 2]);
   assert.equal(longestRun(frozen), 3);
+});
+
+test('runLengths returns an empty array for an empty array', () => {
+  assert.deepEqual(runLengths([]), []);
+});
+
+test('runLengths returns [1] for a single-element array', () => {
+  assert.deepEqual(runLengths([7]), [1]);
+  assert.deepEqual(runLengths([0]), [1]);
+  assert.deepEqual(runLengths([-3]), [1]);
+});
+
+test('runLengths returns consecutive run lengths in mixed arrays', () => {
+  assert.deepEqual(runLengths([1, 1, 2, 1]), [2, 1, 1]);
+  assert.deepEqual(runLengths([2, 2, 3, 3, 3, 2]), [2, 3, 1]);
+  assert.deepEqual(runLengths([1, 1]), [2]);
+  assert.deepEqual(runLengths([1, 2]), [1, 1]);
+});
+
+test('runLengths handles all identical, all distinct, and alternating arrays', () => {
+  assert.deepEqual(runLengths([5, 5, 5, 5]), [4]);
+  assert.deepEqual(runLengths([1, 2, 3, 4]), [1, 1, 1, 1]);
+  assert.deepEqual(runLengths([1, 2, 1, 2, 1]), [1, 1, 1, 1, 1]);
+});
+
+test('runLengths handles negative numbers, zeros, and safe integer bounds', () => {
+  assert.deepEqual(runLengths([-1, -1, 0, 0, 0, -1]), [2, 3, 1]);
+  assert.deepEqual(
+    runLengths([
+      Number.MIN_SAFE_INTEGER,
+      Number.MIN_SAFE_INTEGER,
+      Number.MAX_SAFE_INTEGER,
+    ]),
+    [2, 1],
+  );
+});
+
+test('runLengths does not mutate the input array and stays consistent with countRuns and longestRun', () => {
+  const input = [1, 1, 2, 1, 3, 3];
+  const snapshot = [...input];
+  const lengths = runLengths(input);
+  assert.deepEqual(lengths, [2, 1, 1, 2]);
+  assert.deepEqual(input, snapshot);
+  assert.equal(lengths.length, countRuns(input));
+  assert.equal(Math.max(...lengths), longestRun(input));
+
+  const frozen = Object.freeze([1, 1, 2, 1]);
+  assert.deepEqual(runLengths(frozen), [2, 1, 1]);
 });
