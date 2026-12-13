@@ -29,3 +29,6 @@ export const countPositiveMultiplesOfFiftyThree = (values) =>
 
 export const countNegativeMultiplesOfFiftyThree = (values) =>
   countSafeIntegerMatches(values, (value) => value < 0 && value % 53 === 0);
+
+export const countPositiveNonMultiplesOfFiftyThree = (values) =>
+  countSafeIntegerMatches(values, (value) => value > 0 && value % 53 !== 0);
