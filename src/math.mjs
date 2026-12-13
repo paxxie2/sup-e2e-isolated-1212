@@ -1,7 +1,8 @@
 export const add = (a, b) => a + b;
 
 /**
- * Sums unique charge amounts (in cents) keyed by non-empty string id.
+ * Sums unique charge and refund amounts (in cents) keyed by non-empty string id.
+ * Accepts safe integer cents (negative values represent refunds).
  * Accumulates exactly using BigInt and returns the exact Number sum;
  * throws RangeError if the final total cannot be represented exactly as a finite Number.
  */
@@ -24,8 +25,8 @@ export function sumUniqueCharges(events) {
       throw new TypeError('event.id must be a non-empty string');
     }
 
-    if (typeof cents !== 'number' || !Number.isSafeInteger(cents) || cents < 0) {
-      throw new TypeError('event.cents must be a non-negative safe integer');
+    if (typeof cents !== 'number' || !Number.isSafeInteger(cents)) {
+      throw new TypeError('event.cents must be a safe integer');
     }
 
     if (seenById.has(id)) {

@@ -12,6 +12,38 @@ test('sumUniqueCharges deduplicates identical charge events and sums cents', () 
   assert.equal(sumUniqueCharges(events), 350);
 });
 
+test('sumUniqueCharges supports negative safe integer cents as refunds and deduplicates them', () => {
+  assert.equal(
+    sumUniqueCharges([
+      { id: 'a', cents: 100 },
+      { id: 'b', cents: 250 },
+      { id: 'a', cents: 100 },
+      { id: 'c', cents: -50 },
+    ]),
+    300,
+  );
+
+  assert.equal(
+    sumUniqueCharges([
+      { id: 'a', cents: 100 },
+      { id: 'b', cents: 250 },
+      { id: 'a', cents: 100 },
+      { id: 'c', cents: -50 },
+      { id: 'c', cents: -50 },
+    ]),
+    300,
+  );
+
+  assert.equal(
+    sumUniqueCharges([
+      { id: 'a', cents: 100 },
+      { id: 'b', cents: -250 },
+      { id: 'b', cents: -250 },
+    ]),
+    -150,
+  );
+});
+
 test('sumUniqueCharges handles zero cents, max safe integer, and special string ids', () => {
   assert.equal(
     sumUniqueCharges([
@@ -30,6 +62,14 @@ test('sumUniqueCharges handles zero cents, max safe integer, and special string 
       { id: 'max', cents: Number.MAX_SAFE_INTEGER },
     ]),
     Number.MAX_SAFE_INTEGER,
+  );
+
+  assert.equal(
+    sumUniqueCharges([
+      { id: 'min', cents: Number.MIN_SAFE_INTEGER },
+      { id: 'min', cents: Number.MIN_SAFE_INTEGER },
+    ]),
+    Number.MIN_SAFE_INTEGER,
   );
 });
 
@@ -57,6 +97,24 @@ test('sumUniqueCharges throws TypeError when the same id has different cents', (
       sumUniqueCharges([
         { id: 'a', cents: 100 },
         { id: 'a', cents: 150 },
+      ]),
+    TypeError,
+  );
+
+  assert.throws(
+    () =>
+      sumUniqueCharges([
+        { id: 'c', cents: -50 },
+        { id: 'c', cents: -60 },
+      ]),
+    TypeError,
+  );
+
+  assert.throws(
+    () =>
+      sumUniqueCharges([
+        { id: 'a', cents: 100 },
+        { id: 'a', cents: -100 },
       ]),
     TypeError,
   );
@@ -112,6 +170,15 @@ test('sumUniqueCharges accumulates exactly without intermediate rounding loss', 
       ]),
     RangeError,
   );
+
+  assert.throws(
+    () =>
+      sumUniqueCharges([
+        { id: 'a', cents: Number.MIN_SAFE_INTEGER },
+        { id: 'b', cents: -2 },
+      ]),
+    RangeError,
+  );
 });
 
 test('sumUniqueCharges throws TypeError for invalid id values', () => {
@@ -122,17 +189,19 @@ test('sumUniqueCharges throws TypeError for invalid id values', () => {
 
 test('sumUniqueCharges throws TypeError for invalid cents values', () => {
   for (const invalidCents of [
-    -1,
-    -100,
     1.5,
+    -1.5,
     NaN,
     Infinity,
     -Infinity,
     Number.MAX_SAFE_INTEGER + 1,
+    Number.MIN_SAFE_INTEGER - 1,
     '100',
+    '-50',
     null,
     undefined,
     100n,
+    -50n,
   ]) {
     assert.throws(() => sumUniqueCharges([{ id: 'a', cents: invalidCents }]), TypeError);
   }
