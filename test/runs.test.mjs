@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { countRuns } from '../src/runs.mjs';
+import { countRuns, longestRun } from '../src/runs.mjs';
 
 test('countRuns returns 0 for an empty array', () => {
   assert.equal(countRuns([]), 0);
@@ -44,4 +44,51 @@ test('countRuns does not mutate the input array', () => {
 
   const frozen = Object.freeze([1, 1, 2, 1]);
   assert.equal(countRuns(frozen), 3);
+});
+
+test('longestRun returns 0 for an empty array', () => {
+  assert.equal(longestRun([]), 0);
+});
+
+test('longestRun returns 1 for a single-element array', () => {
+  assert.equal(longestRun([7]), 1);
+  assert.equal(longestRun([0]), 1);
+  assert.equal(longestRun([-3]), 1);
+});
+
+test('longestRun finds the longest consecutive identical value run in mixed arrays', () => {
+  assert.equal(longestRun([2, 2, 3, 3, 3, 2]), 3);
+  assert.equal(longestRun([1, 1, 2, 1]), 2);
+  assert.equal(longestRun([1, 1]), 2);
+  assert.equal(longestRun([1, 2]), 1);
+});
+
+test('longestRun handles all identical, all distinct, leading, trailing, and tied runs', () => {
+  assert.equal(longestRun([5, 5, 5, 5]), 4);
+  assert.equal(longestRun([1, 2, 3, 4]), 1);
+  assert.equal(longestRun([4, 4, 4, 1, 2]), 3);
+  assert.equal(longestRun([1, 2, 4, 4, 4]), 3);
+  assert.equal(longestRun([1, 1, 2, 2, 3, 3]), 2);
+});
+
+test('longestRun handles negative numbers, zeros, and safe integer bounds', () => {
+  assert.equal(longestRun([-1, -1, 0, 0, 0, -1]), 3);
+  assert.equal(
+    longestRun([
+      Number.MIN_SAFE_INTEGER,
+      Number.MIN_SAFE_INTEGER,
+      Number.MAX_SAFE_INTEGER,
+    ]),
+    2,
+  );
+});
+
+test('longestRun does not mutate the input array', () => {
+  const input = [2, 2, 3, 3, 3, 2];
+  const snapshot = [...input];
+  assert.equal(longestRun(input), 3);
+  assert.deepEqual(input, snapshot);
+
+  const frozen = Object.freeze([2, 2, 3, 3, 3, 2]);
+  assert.equal(longestRun(frozen), 3);
 });

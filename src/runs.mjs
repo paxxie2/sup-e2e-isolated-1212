@@ -11,3 +11,23 @@ export function countRuns(values) {
   }
   return runs;
 }
+
+export function longestRun(values) {
+  if (values.length === 0) {
+    return 0;
+  }
+
+  let longest = 1;
+  let current = 1;
+  for (let i = 1; i < values.length; i += 1) {
+    if (values[i] === values[i - 1]) {
+      current += 1;
+      if (current > longest) {
+        longest = current;
+      }
+    } else {
+      current = 1;
+    }
+  }
+  return longest;
+}
